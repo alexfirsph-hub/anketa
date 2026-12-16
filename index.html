@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анкета предзаписи · Саша Фирс йога</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4ede4; --card:#fbf7f2; --ink:#2b1f17; --muted:#7d6a5c;
+    --brown:#4a3326; --accent:#b0714a; --accent-soft:#e9d6c4; --line:#e2d4c5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+  body{display:flex;justify-content:center;padding:24px 16px 64px;position:relative;overflow-x:hidden}
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .bg svg{width:100%;height:100%}
+  .blob{transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+  .wrap{position:relative;z-index:1;width:100%;max-width:620px}
+  .brand{display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+  .progress{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:22px}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brown),var(--accent));border-radius:4px;transition:width .5s ease}
+  .card{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:28px;padding:34px 30px;box-shadow:0 20px 60px -30px rgba(74,51,38,.35)}
+  .step{display:none;animation:in .45s ease}
+  .step.on{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  h1,h2{font-family:"Cormorant Garamond",serif;font-weight:600;color:var(--brown);line-height:1.1;margin:0 0 10px}
+  h1{font-size:44px} h2{font-size:32px}
+  .lead{color:var(--muted);font-size:16px;line-height:1.55;margin:0 0 26px}
+  .q{margin:0 0 28px}
+  .q>label,.q>.t{display:block;font-weight:600;font-size:16px;margin-bottom:6px}
+  .hint{font-size:13px;color:var(--muted);margin:-2px 0 12px}
+  .req{color:var(--accent)}
+  input[type=text],input[type=number],textarea{width:100%;font:inherit;font-size:16px;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s}
+  input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  textarea{min-height:96px;resize:vertical}
+  .opts{display:flex;flex-wrap:wrap;gap:10px}
+  .opt{cursor:pointer;user-select:none;padding:12px 16px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:15px;transition:all .18s;display:inline-flex;align-items:center;gap:8px}
+  .opt:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .opt.sel{background:var(--brown);border-color:var(--brown);color:#fff}
+  .opts.col{flex-direction:column}
+  .opts.col .opt{border-radius:16px;width:100%}
+  .other{margin-top:10px;display:none}
+  .other.on{display:block}
+  .scale{display:flex;gap:8px}
+  .scale .opt{flex:1;justify-content:center;border-radius:14px;font-weight:600;font-size:18px;padding:14px 0}
+  .scale-l{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:12px}
+  .btn{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:999px;padding:15px 30px;cursor:pointer;transition:transform .15s,box-shadow .2s}
+  .btn.primary{background:var(--brown);color:#fff;box-shadow:0 10px 24px -12px rgba(74,51,38,.8)}
+  .btn.primary:hover{transform:translateY(-2px)}
+  .btn.ghost{background:transparent;color:var(--muted)}
+  .err{color:#a2452b;font-size:13px;margin-top:8px;display:none}
+  .q.bad .err{display:block}
+  .q.bad input,.q.bad textarea{border-color:#c98a74}
+  .price{display:grid;gap:14px;margin-bottom:26px}
+  .pcard{cursor:pointer;border:1.5px solid var(--line);border-radius:22px;padding:20px 22px;background:#fff;transition:all .2s;position:relative}
+  .pcard:hover{border-color:var(--accent)}
+  .pcard.sel{border-color:var(--brown);box-shadow:0 0 0 4px var(--accent-soft)}
+  .pcard h3{font-family:"Cormorant Garamond",serif;font-size:26px;margin:0 0 6px;color:var(--brown)}
+  .pcard ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:14px;line-height:1.6}
+  .pcard .p{font-weight:600;font-size:15px;line-height:1.7}
+  .tag{position:absolute;top:16px;right:16px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--accent-soft);color:var(--brown);padding:5px 10px;border-radius:999px}
+  .how{display:grid;gap:14px;margin:0 0 24px}
+  .hi{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+  .hi .n{font-family:"Cormorant Garamond",serif;font-size:28px;color:var(--accent);line-height:1;min-width:34px}
+  .hi b{display:block;font-size:16px;margin-bottom:4px;color:var(--brown)}
+  .hi p{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
+  .cost{background:var(--brown);color:#f4ede4;border-radius:22px;padding:20px 22px;margin:0 0 26px}
+  .cost .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(244,237,228,.15)}
+  .cost .row:last-child{border:0}
+  .cost b{color:#fff;text-align:right}
+  .cost p{margin:-2px 0 6px;font-size:13px;color:#d8c4b2}
+  .reviews{margin:0 0 26px}
+  .rv{margin:0 0 12px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+  .rv blockquote{margin:0 0 8px;font-size:15px;line-height:1.55}
+  .rv figcaption{font-size:13px;color:var(--muted)}
+  .pcard.main{background:var(--accent-soft)}
+  .pcard.small{padding:14px 20px}
+  .pcard.small .p{font-weight:500;color:var(--muted)}
+  .done{text-align:center;padding:20px 0}
+  .done .mark{width:84px;height:84px;margin:0 auto 18px}
+  .sec{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;font-weight:600}
+  @media (max-width:520px){.card{padding:26px 20px;border-radius:22px}h1{font-size:36px}h2{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="bg">
+  <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id="g1" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#d9a77f" stop-opacity=".75"/><stop offset="1" stop-color="#d9a77f" stop-opacity="0"/></radialGradient>
+      <radialGradient id="g2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#6b4a37" stop-opacity=".35"/><stop offset="1" stop-color="#6b4a37" stop-opacity="0"/></radialGradient>
+      <radialGradient id="g3" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6ea" stop-opacity=".9"/><stop offset="1" stop-color="#fff6ea" stop-opacity="0"/></radialGradient>
+      <filter id="soft"><feGaussianBlur stdDeviation="30"/></filter>
+    </defs>
+    <g filter="url(#soft)">
+      <ellipse class="blob" id="b1" cx="820" cy="160" rx="320" ry="260" fill="url(#g1)"/>
+      <ellipse class="blob" id="b2" cx="120" cy="820" rx="360" ry="300" fill="url(#g2)"/>
+      <ellipse class="blob" id="b3" cx="300" cy="200" rx="260" ry="220" fill="url(#g3)"/>
+    </g>
+    <g fill="none" stroke="#b0714a" stroke-opacity=".22" stroke-width="1.4">
+      <path class="blob" id="arc1" d="M-50 620 C 200 480, 420 760, 1050 520"/>
+      <path class="blob" id="arc2" d="M-50 680 C 260 560, 460 820, 1050 590"/>
+      <circle class="blob" id="ring" cx="860" cy="820" r="120"/>
+    </g>
+  </svg>
+</div>
+
+<div class="wrap">
+  <div class="brand"><span>Саша Фирс · йога</span><span id="cnt"></span></div>
+  <div class="progress"><i id="bar"></i></div>
+
+  <form class="card" id="f" novalidate>
+
+    <!-- 0 intro -->
+    <section class="step on" data-name="intro">
+      <div class="sec">Предзапись</div>
+      <h1>Давайте познакомимся</h1>
+      <p class="lead">Несколько минут, и я буду понимать, с чего начать именно вам: какую нагрузку дать, на что обратить внимание и какой формат подойдёт<br><br>Ответы вижу только я</p>
+      <div class="nav"><span></span><button type="button" class="btn primary" data-next>Начать →</button></div>
+    </section>
+
+    <!-- 1 about -->
+    <section class="step" data-name="about">
+      <div class="sec">О вас</div>
+      <h2>Немного о себе</h2>
+      <div class="q" data-req><label>Ваше имя <span class="req">*</span></label><input type="text" name="name" placeholder="Имя"><div class="err">Напишите, как к вам обращаться</div></div>
+      <div class="q" data-req><label>Ник в Telegram <span class="req">*</span></label><input type="text" name="telegram" placeholder="@username"><div class="err">Нужен, чтобы я могла вам написать</div></div>
+      <div class="q" data-req><label>Возраст <span class="req">*</span></label><input type="number" name="age" placeholder="Например: 28" min="10" max="99"><div class="err">Укажите возраст</div></div>
+      <div class="q" data-req data-group="job"><div class="t">Род деятельности <span class="req">*</span></div>
+        <div class="opts" data-single data-other>
+          <span class="opt">Офис, сидячая работа</span><span class="opt">Работа на ногах</span><span class="opt">Творческая профессия</span><span class="opt">Учёба</span><span class="opt">В декрете</span><span class="opt">Работаю из дома</span><span class="opt" data-o>Другое</span>
+        </div>
+        <input class="other" type="text" placeholder="Ваш вариант"><div class="err">Выберите вариант</div></div>
+      <div class="nav"><button type="button" class="btn ghost" data-prev>← Назад</button><button type="button" class="btn primary" data-next>Дальше →</button></div>
+    </section>
+
+    <!-- 2 goals -->
+    <section class="step" data-name="goals">
+      <div class="sec">Цели</div>
+      <h2>Чего хотите достичь с йогой?</h2>
+      <p class="lead">Можно выбрать несколько</p>
+      <div class="q" data-req data-group="goals_body"><div class="t">Тело <span class="req">*</span></div>
+        <div class="opts" data-other>
+          <span class="opt">Сила и крепкие мышцы</span><span class="opt">Гибкость и мобильность</span><span class="opt">Осанка</span><span class="opt">Форма и выносливость</span><span class="opt">Баланс и координация</span><span class="opt">Стойки на руках и балансы</span><span class="opt">Меньше боли в спине</span><span class="opt">Снять напряжение в шее и плечах</span><span class="opt" data-o>Другое</span>
+        </div>
+        <input class="other" type="text" placeholder="Ваш вариант"><div class="err">Выберите хотя бы один вариант</div></div>
+      <div class="q" data-req data-group="goals_mind"><div class="t">Самочувствие <span class="req">*</span></div>
+        <div class="opts" data-other>
+          <span class="opt">Меньше стресса</span><span class="opt">Лучше сон</span><span class="opt">Научиться расслабляться</span><span class="opt">Чувствовать тело и управлять движением</span><span class="opt">Привычка заниматься регулярно</span><span class="opt">Активность и хорошее самочувствие</span><span class="opt" data-o>Другое</span>
+        </div>
+        <input class="other" type="text" placeholder="Ваш вариант"><div class="err">Выберите хотя бы один вариант</div></div>
+      <div class="nav"><button type="button" class="btn ghost" data-prev>← Назад</button><button type="button" class="btn primary" data-next>Дальше →</button></div>
+    </section>
+
+    <!-- 3 state -->
+    <section class="step" data-name="state">
+      <div class="sec">Как вы сейчас</div>
+      <h2>Ваше самочувствие сейчас</h2>
+      <p class="lead">Помогает понять, с какой нагрузки начинать</p>
+      <div class="q" data-req data-group="food"><div class="t">Как вы оцениваете своё питание? <span class="req">*</span></div>
+        <div class="opts col" data-single>
+          <span class="opt">Ем регулярно, чувствую себя бодро</span><span class="opt">В целом нормально, но бывает, что пропускаю приёмы пищи</span><span class="opt">Ем нерегулярно, часто на бегу</span><span class="opt">Энергии после еды часто не хватает</span><span class="opt">Не задумывалась об этом</span>
+        </div><div class="err">Выберите вариант</div></div>
+      <div class="q" data-req data-group="sleep"><div class="t">Как вы обычно спите? <span class="req">*</span></div>
+        <div class="opts col" data-single>
+          <span class="opt">Высыпаюсь, просыпаюсь бодрой</span><span class="opt">Сплю достаточно, но бывает тяжело проснуться</span><span class="opt">Сплю меньше 7 часов</span><span class="opt">Часто просыпаюсь ночью или долго засыпаю</span>
+        </div><div class="err">Выберите вариант</div></div>
+      <div class="q" data-req data-group="energy"><div class="t">Сколько у вас энергии в течение дня? <span class="req">*</span></div>
+        <div class="opts scale" data-single><span class="opt">1</span><span class="opt">2</span><span class="opt">3</span><span class="opt">4</span><span class="opt">5</span></div>
+        <div class="scale-l"><span>сил почти нет</span><span>энергии много</span></div><div class="err">Выберите от 1 до 5</div></div>
+      <div class="q" data-req data-group="stress"><div class="t">Сколько у вас сейчас стресса? <span class="req">*</span></div>
+        <div class="opts scale" data-single><span class="opt">1</span><span class="opt">2</span><span class="opt">3</span><span class="opt">4</span><span class="opt">5</span></div>
+        <div class="scale-l"><span>спокойно</span><span>очень много напряжения</span></div><div class="err">Выберите от 1 до 5</div></div>
+      <div class="nav"><button type="button" class="btn ghost" data-prev>← Назад</button><button type="button" class="btn primary" data-next>Дальше →</button></div>
+    </section>
+
+    <!-- 4 health -->
+    <section class="step" data-name="health">
+      <div class="sec">Здоровье</div>
+      <h2>Важное о здоровье</h2>
+      <p class="lead">Чтобы практика была безопасной. Эту информацию вижу только я</p>
+      <div class="q" data-req data-group="women"><div class="t">Отметьте, если что-то относится к вам <span class="req">*</span></div>
+        <div class="opts col" data-none="Ничего из перечисленного">
+          <span class="opt">Беременна</span><span class="opt">Кормлю грудью</span><span class="opt">Есть диастаз</span><span class="opt">Были естественные роды</span><span class="opt">Было кесарево сечение</span><span class="opt">Восстанавливаюсь после родов</span><span class="opt">Ничего из перечисленного</span>
+        </div><div class="err">Выберите вариант</div></div>
+      <div class="q"><label>Расскажите подробнее, если отметили что-то выше</label><div class="hint">Срок, степень диастаза, сколько времени прошло после родов, рекомендации врача</div><textarea name="women_details" placeholder="Ваш ответ"></textarea></div>
+      <div class="q" data-req data-group="limits"><div class="t">Есть ли хронические заболевания, травмы или ограничения? <span class="req">*</span></div>
+        <div class="opts col" data-single>
+          <span class="opt">Нет, ограничений нет</span><span class="opt">Есть хронические заболевания</span><span class="opt">Есть травмы или боли</span><span class="opt">Есть ограничения, рекомендованные врачом</span>
+        </div><div class="err">Выберите вариант</div></div>
+      <div class="q"><label>Если есть, расскажите подробнее</label><div class="hint">Диагнозы, травмы, зоны дискомфорта, операции, рекомендации врача</div><textarea name="limits_details" placeholder="Ваш ответ"></textarea></div>
+      <div class="nav"><button type="button" class="btn ghost" data-prev>← Назад</button><button type="button" class="btn primary" data-next>Дальше →</button></div>
+    </section>
+
+    <!-- 5 experience -->
+    <section class="step" data-name="experience">
+      <div class="sec">Опыт</div>
+      <h2>Ваш опыт и ритм</h2>
+      <div class="q" data-req data-group="times"><div class="t">Сколько раз в неделю готовы заниматься? <span class="req">*</span></div>
+        <div class="opts" data-single><span class="opt">2 раза</span><span class="opt">3 раза</span><span class="opt">4 и больше</span></div><div class="err">Выберите вариант</div></div>
+      <div class="q" data-req data-group="exp"><div class="t">Какой у вас опыт в спорте и йоге? <span class="req">*</span></div>
+        <div class="opts col" data-single>
+          <span class="opt">Почти не занималась спортом и йогой</span><span class="opt">Есть опыт в спорте, но не в йоге</span><span class="opt">Занималась йогой, пока на начальном уровне</span><span class="opt">Практикую йогу регулярно</span><span class="opt">Долгий опыт, хочу развиваться дальше</span>
+        </div><div class="err">Выберите вариант</div></div>
+      <div class="q"><label>Расскажите про свой опыт</label><div class="hint">Какие виды спорта, сколько и какую йогу практиковали, были ли силовые</div><textarea name="exp_details" placeholder="Необязательно"></textarea></div>
+      <div class="q" data-req data-group="now"><div class="t">Как часто вы двигаетесь сейчас? <span class="req">*</span></div>
+        <div class="opts col" data-single>
+          <span class="opt">Не занимаюсь совсем</span><span class="opt">Время от времени, без системы</span><span class="opt">1–2 раза в неделю</span><span class="opt">3–4 раза в неделю</span><span class="opt">5 и больше раз в неделю</span>
+        </div><div class="err">Выберите вариант</div></div>
+      <div class="q" data-req data-group="blockers"><div class="t">Что раньше мешало заниматься регулярно? <span class="req">*</span></div>
+        <div class="hint">Можно выбрать несколько</div>
+        <div class="opts" data-other data-none="Ничего не мешало">
+          <span class="opt">Не хватает времени</span><span class="opt">Теряю мотивацию через пару недель</span><span class="opt">Не знаю, с чего начать</span><span class="opt">Устаю после работы</span><span class="opt">Боюсь, что не справлюсь</span><span class="opt">Ничего не мешало</span><span class="opt" data-o>Другое</span>
+        </div>
+        <input class="other" type="text" placeholder="Ваш вариант"><div class="err">Выберите хотя бы один вариант</div></div>
+      <div class="q"><label>Что ещё мне важно знать перед началом?</label><textarea name="extra" placeholder="Пожелания, вопросы, особенности"></textarea></div>
+      <div class="nav"><button type="button" class="btn ghost" data-prev>← Назад</button><button type="button" class="btn primary" data-next>Дальше →</button></div>
+    </section>
+
+    <!-- 6 format -->
+    <section class="step" data-name="format">
+      <div class="sec">Формат</div>
+      <h2>Как мы работаем</h2>
+      <p class="lead">Индивидуальные занятия онлайн</p>
+
+      <div class="how">
+        <div class="hi"><span class="n">01</span><div><b>Регулярная практика</b><p>Выстраиваем систему, в которой занятия становятся привычкой, а не разовым порывом</p></div></div>
+        <div class="hi"><span class="n">02</span><div><b>Живое занятие в удобное время</b><p>Веду каждую тренировку в прямом эфире от начала до конца: показываю, объясняю и слежу за выполнением</p></div></div>
+        <div class="hi"><span class="n">03</span><div><b>Точная работа с техникой</b><p>Корректирую технику и дыхание в каждом положении, чтобы правильно распределять нагрузку, а практика была безопасной</p></div></div>
+        <div class="hi"><span class="n">04</span><div><b>Программа под вас</b><p>Составляю занятия под ваши цели, уровень подготовки и особенности организма</p></div></div>
+      </div>
+
+      <div class="cost">
+        <div class="row"><span>Одно занятие</span><b>$35</b></div>
+        <div class="row"><span>Пробное занятие</span><b>$35</b></div>
+        <p>Если после пробного берёте абонемент, эти $35 засчитываются в него</p>
+        <div class="row"><span>Дальше</span><b>абонемент на 8 или 12 занятий в месяц</b></div>
+      </div>
+
+      <div class="reviews" hidden>
+        <div class="sec">Отзывы</div>
+        <div class="rv-list"><!-- отзывы добавить сюда: <figure class="rv"><blockquote>текст</blockquote><figcaption>Имя</figcaption></figure> --></div>
+      </div>
+
+      <div class="q" data-req data-group="format">
+        <div class="t">Что выбираете? <span class="req">*</span></div>
+        <div class="price" data-single>
+          <div class="pcard opt-p main" data-v="Индивидуально, пробное занятие">
+            <h3>Записаться на пробное занятие</h3>
+            <div class="p">$35, засчитываются в абонемент · выберем удобное время</div>
+          </div>
+          <div class="pcard opt-p small" data-v="Хочу рассмотреть мини-группу">
+            <div class="p">Хочу рассмотреть занятия в мини-группе</div>
+          </div>
+        </div>
+        <div class="err">Выберите вариант</div>
+      </div>
+      <div class="err" id="send-err">Не получилось отправить: проверьте интернет и нажмите ещё раз</div>
+      <div class="nav"><button type="button" class="btn ghost" data-prev>← Назад</button><button type="button" class="btn primary" data-submit>Отправить анкету</button></div>
+    </section>
+
+    <!-- 7 done -->
+    <section class="step" data-name="done">
+      <div class="done">
+        <svg class="mark" viewBox="0 0 84 84"><circle cx="42" cy="42" r="40" fill="#e9d6c4"/><path d="M26 43l11 11 21-23" fill="none" stroke="#4a3326" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2>Спасибо!</h2>
+        <p class="lead">Я прочитаю ваши ответы и напишу вам в Telegram, чтобы обсудить следующие шаги и подобрать формат 🙂</p>
+      </div>
+    </section>
+  </form>
+</div>
+
+<script>
+const steps=[...document.querySelectorAll('.step')];
+let cur=0;
+const bar=document.getElementById('bar'),cnt=document.getElementById('cnt');
+const poses=[ // blob positions per step
+ [[0,0],[0,0],[0,0]],[[-120,80],[60,-60],[140,40]],[[-260,220],[180,-120],[300,120]],[[-80,420],[300,-260],[100,300]],
+ [[-420,300],[420,-120],[-60,420]],[[-200,560],[200,-380],[360,200]],[[-520,640],[520,-420],[120,560]],[[-300,300],[300,-300],[200,200]]];
+function render(){
+  steps.forEach((s,i)=>s.classList.toggle('on',i===cur));
+  const total=steps.length-2;
+  const n=Math.min(Math.max(cur,0),total);
+  bar.style.width=(cur>=steps.length-1?100:(n/total*100))+'%';
+  cnt.textContent=cur>0&&cur<steps.length-1?`${cur} из ${total}`:'';
+  ['b1','b2','b3'].forEach((id,k)=>{const p=poses[cur][k];document.getElementById(id).style.transform=`translate(${p[0]*.35}px,${p[1]*.35}px)`});
+  document.getElementById('arc1').style.transform=`translateY(${-cur*30}px)`;
+  document.getElementById('arc2').style.transform=`translateY(${-cur*22}px)`;
+  document.getElementById('ring').style.transform=`translate(${-cur*40}px,${-cur*60}px)`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+// option clicks
+document.querySelectorAll('.opts').forEach(box=>{
+  const single=box.hasAttribute('data-single'),none=box.dataset.none;
+  box.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+    if(single){box.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel')}
+    else{
+      o.classList.toggle('sel');
+      if(none){
+        if(o.textContent.trim()===none&&o.classList.contains('sel'))box.querySelectorAll('.opt').forEach(x=>{if(x!==o)x.classList.remove('sel')});
+        else box.querySelectorAll('.opt').forEach(x=>{if(x.textContent.trim()===none)x.classList.remove('sel')});
+      }
+    }
+    const q=box.closest('.q'),other=q.querySelector('.other'),oo=box.querySelector('[data-o]');
+    if(other){other.classList.toggle('on',!!oo&&oo.classList.contains('sel'));if(oo&&oo.classList.contains('sel'))other.focus()}
+    q.classList.remove('bad');
+  }));
+});
+document.querySelectorAll('.price').forEach(box=>box.querySelectorAll('.pcard').forEach(c=>c.addEventListener('click',()=>{
+  box.querySelectorAll('.pcard').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');box.closest('.q').classList.remove('bad');
+})));
+document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',()=>el.closest('.q')?.classList.remove('bad')));
+
+function valid(step){
+  let ok=true;
+  step.querySelectorAll('.q[data-req]').forEach(q=>{
+    let good;
+    const inp=q.querySelector(':scope > input:not(.other)');
+    if(inp) good=inp.value.trim()!=='';
+    else good=!!q.querySelector('.sel');
+    q.classList.toggle('bad',!good); if(!good)ok=false;
+  });
+  if(!ok) step.querySelector('.q.bad')?.scrollIntoView({behavior:'smooth',block:'center'});
+  return ok;
+}
+function collect(){
+  const data={};
+  document.querySelectorAll('input[name],textarea[name]').forEach(el=>data[el.name]=el.value.trim());
+  document.querySelectorAll('.q[data-group]').forEach(q=>{
+    const vals=[...q.querySelectorAll('.sel')].map(x=>x.dataset.v||x.textContent.trim());
+    const other=q.querySelector('.other');
+    data[q.dataset.group]=vals.map(v=>v==='Другое'&&other?.value.trim()?'Другое: '+other.value.trim():v).join(', ');
+  });
+  data.submitted_at=new Date().toISOString();
+  return data;
+}
+document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{if(valid(steps[cur])){cur++;render()}}));
+document.querySelectorAll('[data-prev]').forEach(b=>b.addEventListener('click',()=>{cur--;render()}));
+// Адрес веб-приложения Apps Script (таблица + Telegram). Вставить после публикации скрипта
+const ENDPOINT='https://script.google.com/macros/s/AKfycbzOmG2hI7VQf8LRi8qjQNKHITKlVMantWtpBNMn99pZauOjlbUQSTD0rv-aVDDDLmKZ/exec';
+const sendBtn=document.querySelector('[data-submit]'),sendErr=document.getElementById('send-err');
+sendBtn.addEventListener('click',async()=>{
+  if(!valid(steps[cur]))return;
+  const data=collect();
+  sendErr.style.display='none';
+  if(!ENDPOINT){console.log('ANKETA (ENDPOINT не задан)',data);cur++;render();return}
+  sendBtn.disabled=true;sendBtn.textContent='Отправляю…';
+  try{
+    await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
+    cur++;render();
+  }catch(e){
+    sendErr.style.display='block';
+  }finally{sendBtn.disabled=false;sendBtn.textContent='Отправить анкету'}
+});
+render();
+</script>
+</body>
+</html>
